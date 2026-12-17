@@ -667,7 +667,7 @@
   function save() {
     try {
       localStorage.setItem(STORE, JSON.stringify({
-        modelId: state.modelId, loft: state.loft, setting: state.setting, brand: state.brand, view: state.view
+        modelId: state.modelId, loft: state.loft, setting: state.setting, view: state.view
       }));
     } catch (e) { /* private mode — the app still works, it just forgets */ }
   }
@@ -698,7 +698,10 @@
 
   function renderModels() {
     const list = MODELS.filter(matches);
-    $('noModels').hidden = list.length > 0;
+    const none = $('noModels');
+    none.hidden = list.length > 0;
+    const q = state.query.trim();
+    none.textContent = q ? 'No clubs match \u201c' + q + '\u201d.' : 'No clubs to show.';
     $('models').innerHTML = list.map((m) =>
       '<button class="model' + (m.id === state.modelId ? ' on' : '') + '" data-id="' + m.id + '">' +
         '<div class="brand">' + m.brand + (m.featured ? ' <span class="star">★</span>' : '') + '</div>' +
@@ -1041,6 +1044,12 @@
   $('search').value = state.query || '';
   $('search').addEventListener('input', (e) => {
     state.query = e.target.value;
+    // A brand chip narrows browsing, but it must never hide a search hit:
+    // typing searches every brand, and the chips move back to All to show it.
+    if (state.query.trim() && state.brand !== 'All') {
+      state.brand = 'All';
+      renderBrands();
+    }
     renderModels();
   });
 
