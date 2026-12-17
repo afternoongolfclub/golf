@@ -110,7 +110,7 @@
     h3 { margin: 22px 0 8px; font-size: 0.95rem; color: var(--text); }
     .sub { color: var(--muted); font-size: 0.85rem; margin: -6px 0 12px; }
 
-    input[type="search"], input[type="number"], select {
+    input[type="search"], input[type="number"], input[type="text"], .add-form input, select {
       width: 100%; padding: 10px 12px; background: var(--panel-2);
       border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.95rem;
     }
@@ -125,6 +125,25 @@
     .chip:hover { color: var(--text); }
     .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 
+    .add-club { margin-top: 14px; }
+    .add-btn {
+      background: var(--panel-2); border: 1px dashed var(--border); color: var(--muted);
+      border-radius: 10px; padding: 11px 13px; width: 100%; font: inherit; cursor: pointer;
+    }
+    .add-btn:hover { color: var(--text); border-color: var(--muted); }
+    .add-form { margin-top: 12px; display: grid; gap: 12px; }
+    .add-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .add-form .row2 { grid-template-columns: 1fr; } }
+    .add-form .actions { display: flex; gap: 8px; }
+    .add-form .actions button { flex: 1; }
+    .btn-save { background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent);
+      border-radius: 8px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+    .btn-plain { background: transparent; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; padding: 10px 14px; font: inherit; cursor: pointer; }
+    .btn-plain:hover { color: var(--text); border-color: var(--muted); }
+    .hint { color: var(--muted); font-size: 0.8rem; margin: 6px 0 0; }
+    .mine { font-size: 0.68rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px;
+      padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
     .model-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 14px; }
     .model {
       text-align: left; background: var(--panel-2); border: 1px solid var(--border);
@@ -250,6 +269,45 @@
       <div class="chips" id="brands"></div>
       <div class="model-list" id="models"></div>
       <p class="empty" id="noModels" hidden></p>
+
+      <div class="add-club">
+        <button class="add-btn" id="addBtn" type="button">+ Add a club of your own</button>
+        <div class="add-form" id="addForm" hidden>
+          <div class="row2">
+            <div>
+              <label for="acBrand">Brand</label>
+              <input id="acBrand" list="brandList" placeholder="Mizuno" autocomplete="off" />
+              <datalist id="brandList"></datalist>
+            </div>
+            <div>
+              <label for="acName">Model</label>
+              <input id="acName" placeholder="ST-Z 230 Driver" autocomplete="off" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="acCategory">Type</label>
+              <select id="acCategory">
+                <option>Driver</option><option>Fairway wood</option><option>Hybrid</option>
+                <option>Mini driver</option><option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="acSystem">Hosel</label>
+              <select id="acSystem"></select>
+            </div>
+          </div>
+          <div>
+            <label for="acLofts">Stock lofts</label>
+            <input id="acLofts" placeholder="9, 10.5, 12" autocomplete="off" inputmode="decimal" />
+            <p class="hint">Comma separated, in degrees. Leave it empty to see the changes on their own.</p>
+          </div>
+          <div class="actions">
+            <button class="btn-save" id="acSave" type="button">Save club</button>
+            <button class="btn-plain" id="acCancel" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="detail"></section>
@@ -314,6 +372,10 @@
     cobraFF33: {
       label: 'Cobra \u2014 FutureFit33 page and its right-handed fitting chart (the 33 codes on a loft \u00d7 lie grid, each axis \u00b12\u00b0); the code list matches Cobra\u2019s own product-page settings exactly',
       url: 'https://www.cobragolf.com/pages/futurefit33'
+    },
+    tourEdge: {
+      label: 'Tour Edge \u2014 Exotics driver product pages, \u201cAdjustable Hosel Settings\u201d (loft and lie for each of the 8 settings; the 9\u00b0, 10.5\u00b0 and 12\u00b0 rows cross-check each other)',
+      url: 'https://www.touredge.com/products/exotics-max-2-0-driver'
     },
     sfGt2: {
       label: 'Titleist — GT2 driver specs (8°/9°/10°/11°, 58.5° lie, SureFit compatible with TSR, TSi, TS)',
@@ -415,6 +477,19 @@
     ['G3', -2,    0   ]
   ];
 
+  // Tour Edge Exotics: 8 settings around the sleeve. The two \u201cU\u201d positions are
+  // the draw side \u2014 they trade loft for a more upright lie.
+  const TOUREDGE8 = [
+    ['O',           0,  0   ],
+    ['O\u2212',       -1,  0.5 ],
+    ['\u2212\u2212',     -2,  1   ],
+    ['U\u2212',       -1,  2   ],
+    ['UO',          0,  3   ],
+    ['U+',          1,  2.5 ],
+    ['++',          2,  1.5 ],
+    ['O+',          1,  0.5 ]
+  ];
+
   const SYSTEMS = {
     surefit: {
       name: 'Titleist SureFit',
@@ -478,6 +553,21 @@
       hasSpin: false,
       lieApprox: true,
       howTo: 'Loosen the hosel screw with the PING wrench until the head comes off the shaft, turn the sleeve so the setting you want lines up with the small triangle on the heel of the head, then tighten until the wrench clicks.',
+      handNote: 'Sleeves are handed \u2014 a right-handed sleeve belongs on a right-handed head.'
+    },
+    touredge8: {
+      name: 'Tour Edge Exotics hosel',
+      tagline: '8 settings \u2014 loft \u00b12\u00b0, lie standard to 3\u00b0 upright',
+      kind: 'dial',
+      neutral: 'O',
+      positions: TOUREDGE8.map(([label, loft, lie]) => ({
+        code: label, label, loft, lie, face: null, spin: null
+      })),
+      loftRange: '\u00b12\u00b0',
+      lieRange: 'standard to 3\u00b0 upright',
+      step: '1\u00b0 of loft per step',
+      hasSpin: false,
+      howTo: 'Loosen the hosel screw until the head comes off the shaft, line the marking you want up with the mark on the hosel, then tighten it back down.',
       handNote: 'Sleeves are handed \u2014 a right-handed sleeve belongs on a right-handed head.'
     },
     futurefit33: {
@@ -656,6 +746,23 @@
       sources: ['optifit']
     },
     {
+      id: 'touredge-exotics-driver',
+      brand: 'Tour Edge', name: 'Exotics Driver', year: '2022 onward', category: 'Driver',
+      system: 'touredge8', featured: true,
+      lofts: [9, 10.5, 12], defaultLoft: 10.5, stdLie: 58,
+      specs: ['8 settings', 'Lie 58\u00b0', '45.5"'],
+      alsoFits: ['Exotics C722, C723, C724, C725', 'Exotics E722\u2013E725', 'Exotics Max 2.0, LS 2.0, Pro 2.0'],
+      aliases: ['C725','C724','C723','C722','E723','E725','Exotics','Max 2.0','LS 2.0','Pro 2.0','Tour Edge driver','Exotics driver'],
+      notes: [
+        'The markings read <b>O</b> (standard), <b>O\u2212</b>, <b>\u2212\u2212</b>, <b>U\u2212</b>, <b>UO</b>, <b>U+</b>, <b>++</b> and <b>O+</b>. O and O+ keep the lie near standard; the three <b>U</b> settings are the draw side, each one more upright.',
+        '<b>UO</b> is the one to know: the stamped loft with the lie a full 3\u00b0 upright \u2014 the most draw bias on the hosel without touching loft.',
+        'Loft moves a whole degree per step rather than the three-quarters most brands use, so \u2212\u2212 and ++ are a real 2\u00b0 either way.',
+        'Tour Edge publishes this as absolute numbers per head (9\u00b0, 10.5\u00b0 and 12\u00b0), and all three rows give the same changes \u2014 which is a good check on the chart.',
+        'Verified on the C725 and Exotics Max 2.0 drivers. Fairways and hybrids use their own lie angles, so treat the lie column as driver-specific.'
+      ],
+      sources: ['tourEdge']
+    },
+    {
       id: 'cobra-ff33-driver',
       brand: 'Cobra', name: 'Any OPTM / DS-ADAPT driver', year: '2025 onward', category: 'Driver',
       system: 'futurefit33',
@@ -749,8 +856,21 @@
     } catch (e) { /* private mode — the app still works, it just forgets */ }
   }
 
-  const model = () => MODELS.find((m) => m.id === state.modelId) || MODELS[0];
-  const system = () => SYSTEMS[model().system];
+  // Clubs the owner adds live on their device, alongside the built-in ones.
+  const CUSTOM_STORE = 'hoselCharts.custom.v1';
+  let custom = [];
+  function loadCustom() {
+    try { custom = JSON.parse(localStorage.getItem(CUSTOM_STORE)) || []; } catch (e) { custom = []; }
+    if (!Array.isArray(custom)) custom = [];
+  }
+  function saveCustom() {
+    try { localStorage.setItem(CUSTOM_STORE, JSON.stringify(custom)); } catch (e) { /* ignore */ }
+  }
+  loadCustom();
+
+  const allModels = () => MODELS.concat(custom);
+  const model = () => allModels().find((m) => m.id === state.modelId) || MODELS[0];
+  const system = () => SYSTEMS[model().system] || null;
 
   /* ------------------------------------------------------------------ *
    * Club picker
@@ -759,7 +879,7 @@
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function renderBrands() {
-    const brands = ['All', ...new Set(MODELS.map((m) => m.brand))];
+    const brands = ['All', ...new Set(allModels().map((m) => m.brand))];
     $('brands').innerHTML = brands
       .map((b) => '<button class="chip' + (b === state.brand ? ' on' : '') + '" data-brand="' + b + '">' + b + '</button>')
       .join('');
@@ -769,27 +889,28 @@
     if (state.brand !== 'All' && m.brand !== state.brand) return false;
     const q = state.query.trim().toLowerCase();
     if (!q) return true;
-    const hay = [m.brand, m.name, m.category, m.year, SYSTEMS[m.system].name,
+    const hay = [m.brand, m.name, m.category, m.year, (SYSTEMS[m.system] || {}).name || 'no chart yet',
       (m.alsoFits || []).join(' '), (m.aliases || []).join(' ')]
       .join(' ').toLowerCase();
     return q.split(/\s+/).every((word) => hay.includes(word));
   }
 
   function renderModels() {
-    const list = MODELS.filter(matches);
+    const list = allModels().filter(matches);
     const none = $('noModels');
     none.hidden = list.length > 0;
     const q = state.query.trim();
     none.innerHTML = q
       ? 'No clubs match \u201c' + esc(q) + '\u201d.<br>The charts cover adjustable drivers, fairways and hybrids from ' +
-        [...new Set(MODELS.map((m) => m.brand))].join(', ') +
+        [...new Set(allModels().map((m) => m.brand))].join(', ') +
         '. A club with a glued hosel has no settings to change \u2014 and an adjustable one that is missing can be added.'
       : 'No clubs to show.';
     $('models').innerHTML = list.map((m) =>
       '<button class="model' + (m.id === state.modelId ? ' on' : '') + '" data-id="' + m.id + '">' +
-        '<div class="brand">' + m.brand + (m.featured ? ' <span class="star">★</span>' : '') + '</div>' +
-        '<div class="name">' + m.name + '</div>' +
-        '<div class="sys">' + m.category + ' · ' + SYSTEMS[m.system].name + '</div>' +
+        '<div class="brand">' + esc(m.brand) + (m.featured ? ' <span class="star">★</span>' : '') +
+          (m.custom ? '<span class="mine">yours</span>' : '') + '</div>' +
+        '<div class="name">' + esc(m.name) + '</div>' +
+        '<div class="sys">' + m.category + ' · ' + ((SYSTEMS[m.system] || {}).name || 'No chart yet') + '</div>' +
       '</button>'
     ).join('');
   }
@@ -818,14 +939,55 @@
     return pos.loft > 0 ? 'up' : pos.loft < 0 ? 'down' : '';
   }
 
+  // A club the owner added against a hosel we have no chart for.
+  function renderNoChart(m) {
+    const out = ['<div class="panel">'];
+    out.push('<h2>' + esc(m.brand) + ' ' + esc(m.name) + '</h2>');
+    out.push('<p class="sub">' + esc(m.category) + ' · added by you · no chart yet</p>');
+    if (m.lofts && m.lofts.length) {
+      out.push('<div class="badges"><span class="badge">Stock lofts <b>' +
+        m.lofts.map((l) => num(l) + '°').join(', ') + '</b></span></div>');
+    }
+    out.push('<div class="detail"><div class="code-big">No chart yet</div>' +
+      '<p class="warn">This club is saved on your device, but its hosel is not one of the ' +
+      Object.keys(SYSTEMS).length + ' in the app, so there are no settings to show. ' +
+      'Charts here come from the manufacturer’s own published settings — send this club over and it can be sourced and added for everyone.</p></div>');
+    out.push('<h3>What to send</h3>');
+    out.push('<p class="also">' + esc(m.brand + ' ' + m.name) + ' — ' + esc(m.category) +
+      (m.lofts && m.lofts.length ? ', stock lofts ' + m.lofts.map((l) => num(l) + '°').join(', ') : '') +
+      '. If your hosel sleeve has markings stamped on it, those are the quickest way in.</p>');
+    out.push('<h3>If you picked the wrong hosel</h3>');
+    out.push('<p class="also">Remove it below and add it again against the right one — ' +
+      'most clubs from a brand share one hosel across the whole family.</p>');
+    out.push(removeBtnHtml(m));
+    out.push('</div>');
+    $('detail').innerHTML = out.join('');
+  }
+
+  const removeBtnHtml = (m) => m.custom
+    ? '<h3>Your club</h3><p class="also" style="margin-bottom:10px">Saved on this device only.</p>' +
+      '<button class="btn-plain" data-action="remove-club" type="button">Remove this club</button>'
+    : '';
+
+  // A club you added has no sources of its own: lend it the ones already
+  // cited for the hosel it was filed under.
+  function sourcesForSystem(sysKey) {
+    const keys = [];
+    MODELS.filter((m) => m.system === sysKey).forEach((m) => {
+      (m.sources || []).forEach((k) => { if (!keys.includes(k)) keys.push(k); });
+    });
+    return keys;
+  }
+
   function renderDetail() {
     const m = model();
     const sys = system();
+    if (!sys) { renderNoChart(m); return; }
     const positions = sys.positions;
     const sel = positions.find((p) => p.code === state.setting) || positions.find((p) => p.code === sys.neutral);
     state.setting = sel.code;
 
-    const loftOpts = m.lofts.map((l) =>
+    const loftOpts = (m.lofts || []).map((l) =>
       '<option value="' + l + '"' + (Number(currentLoft()) === l ? ' selected' : '') + '>' + num(l) + '°</option>'
     ).join('');
 
@@ -843,7 +1005,9 @@
     html.push('</div>');
 
     html.push('<div class="controls">');
-    html.push('<div><label for="loftSel">Stated loft on your head</label><select id="loftSel">' + loftOpts + '</select></div>');
+    if (m.lofts && m.lofts.length) {
+      html.push('<div><label for="loftSel">Stated loft on your head</label><select id="loftSel">' + loftOpts + '</select></div>');
+    }
     html.push('<div><label for="setSel">Your current setting</label><select id="setSel">' +
       positions.map((p) => '<option value="' + p.code + '"' + (p.code === sel.code ? ' selected' : '') + '>' +
         p.label + (p.code === sys.neutral ? ' (neutral)' : '') + '</option>').join('') +
@@ -875,7 +1039,11 @@
     html.push('<h3>How to change it</h3>');
     html.push('<p class="also">' + sys.howTo + '</p>');
     html.push('<h3>Notes</h3>');
-    html.push('<ul class="notes">' + m.notes.map((n) => '<li>' + n + '</li>').join('') +
+    const notes = m.notes || (m.custom
+      ? ['You added this club and pointed it at this hosel, so the settings above are that hosel’s published chart. ' +
+         'Check the markings on your own sleeve match before trusting the numbers.']
+      : []);
+    html.push('<ul class="notes">' + notes.map((n) => '<li>' + n + '</li>').join('') +
       '<li>' + sys.handNote + '</li></ul>');
 
     if (m.alsoFits && m.alsoFits.length) {
@@ -883,10 +1051,14 @@
       html.push('<p class="also">' + m.alsoFits.join(' · ') + '</p>');
     }
 
-    html.push('<h3>Chart source</h3>');
-    html.push('<p class="src">' + m.sources.map((k) =>
-      '<a href="' + SOURCES[k].url + '" target="_blank" rel="noopener">' + SOURCES[k].label + '</a>'
-    ).join('<br>') + '</p>');
+    html.push(removeBtnHtml(m));
+    const srcs = m.sources || (m.custom ? sourcesForSystem(m.system) : []);
+    if (srcs.length) {
+      html.push('<h3>Chart source</h3>');
+      html.push('<p class="src">' + srcs.map((k) =>
+        '<a href="' + SOURCES[k].url + '" target="_blank" rel="noopener">' + SOURCES[k].label + '</a>'
+      ).join('<br>') + '</p>');
+    }
 
     html.push('</div>');
     $('detail').innerHTML = html.join('');
@@ -1164,6 +1336,18 @@
       save();
       return;
     }
+    if (e.target.closest('[data-action=\"remove-club\"]')) {
+      custom = custom.filter((c) => c.id !== state.modelId);
+      saveCustom();
+      state.modelId = MODELS[0].id;
+      state.setting = null;
+      state.loft = null;
+      renderBrands();
+      renderModels();
+      renderDetail();
+      save();
+      return;
+    }
     const setEl = e.target.closest('[data-set]');
     if (setEl) {
       state.setting = setEl.dataset.set;
@@ -1200,6 +1384,59 @@
     paintTheme();
   });
   paintTheme();
+
+  // ---- add a club of your own -----------------------------------------
+  function fillFormChoices() {
+    $('brandList').innerHTML = [...new Set(allModels().map((m) => m.brand))]
+      .map((b) => '<option value="' + esc(b) + '"></option>').join('');
+    $('acSystem').innerHTML = Object.keys(SYSTEMS)
+      .map((k) => '<option value="' + k + '">' + SYSTEMS[k].name + '</option>').join('') +
+      '<option value="">Not listed / I don’t know</option>';
+  }
+
+  function toggleForm(open) {
+    $('addForm').hidden = !open;
+    $('addBtn').textContent = open ? 'Cancel' : '+ Add a club of your own';
+    if (open) { fillFormChoices(); $('acBrand').focus(); }
+  }
+
+  $('addBtn').addEventListener('click', () => toggleForm($('addForm').hidden));
+  $('acCancel').addEventListener('click', () => toggleForm(false));
+
+  $('acSave').addEventListener('click', () => {
+    const brand = $('acBrand').value.trim();
+    const name = $('acName').value.trim();
+    if (!brand || !name) {
+      $('acBrand').focus();
+      return;
+    }
+    const lofts = $('acLofts').value.split(/[,\s]+/)
+      .map((t) => Number(t)).filter((n) => isFinite(n) && n > 0 && n < 40)
+      .sort((a, b) => a - b);
+    const entry = {
+      id: 'custom-' + Date.now().toString(36),
+      brand, name,
+      category: $('acCategory').value,
+      year: 'added by you',
+      system: $('acSystem').value || null,
+      lofts,
+      defaultLoft: lofts.length ? lofts[Math.floor(lofts.length / 2)] : undefined,
+      custom: true
+    };
+    custom.push(entry);
+    saveCustom();
+    state.modelId = entry.id;
+    state.setting = null;
+    state.loft = null;
+    state.query = '';
+    $('search').value = '';
+    ['acBrand', 'acName', 'acLofts'].forEach((id) => { $(id).value = ''; });
+    toggleForm(false);
+    renderBrands();
+    renderModels();
+    renderDetail();
+    save();
+  });
 
   renderBrands();
   renderModels();
