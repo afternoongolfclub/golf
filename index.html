@@ -106,16 +106,28 @@
       background: var(--panel); border: 1px solid var(--border);
       border-radius: 12px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 18px;
     }
-    h2 { margin: 0 0 12px; font-size: 1.05rem; }
-    h3 { margin: 22px 0 8px; font-size: 0.95rem; color: var(--text); }
-    .sub { color: var(--muted); font-size: 0.85rem; margin: -6px 0 12px; }
+    h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    h3 { margin: 18px 0 8px; font-size: 0.95rem; color: var(--text); }
+    .sub { color: var(--muted); font-size: 0.85rem; margin: -4px 0 12px; }
+
+    /* Reference material: there when wanted, folded away when not. */
+    details.more { border-top: 1px solid var(--border); padding: 10px 0 2px; }
+    details.more > summary {
+      cursor: pointer; font-size: 0.88rem; color: var(--muted); list-style: none;
+      display: flex; align-items: center; gap: 8px; padding: 2px 0;
+    }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary::before { content: "+"; font-size: 0.95rem; width: 12px; color: var(--muted); }
+    details.more[open] > summary::before { content: "−"; }
+    details.more > summary:hover { color: var(--text); }
+    details.more .body { padding: 4px 0 10px; }
 
     input[type="search"], input[type="number"], input[type="text"], .add-form input, select {
       width: 100%; padding: 10px 12px; background: var(--panel-2);
       border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.95rem;
     }
     input:focus, select:focus { outline: none; border-color: var(--accent); }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 0 0 5px; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
     .chip {
@@ -144,16 +156,22 @@
     .hint { color: var(--muted); font-size: 0.8rem; margin: 6px 0 0; }
     .mine { font-size: 0.68rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px;
       padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
-    .model-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 14px; }
+    .model-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 12px; }
     .model {
       text-align: left; background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 11px 13px; color: var(--text); cursor: pointer; font: inherit;
+      border-radius: 10px; padding: 9px 12px; color: var(--text); cursor: pointer; font: inherit;
+      display: flex; flex-direction: column; gap: 1px;
     }
     .model:hover { border-color: var(--muted); }
     .model.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-    .model .brand { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
-    .model .name { font-weight: 600; }
-    .model .sys { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .model .brand { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .model .name { font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
+    .model .sys { font-size: 0.74rem; color: var(--muted); }
+
+    /* The picker folds away once a club is chosen, so the chart starts the page. */
+    .title-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+    .title-row h2 { flex: 1; min-width: 0; margin: 0; }
+    .title-row button { flex-shrink: 0; padding: 7px 12px; font-size: 0.85rem; }
     .star { color: var(--accent); }
     .empty { color: var(--muted); font-size: 0.9rem; padding: 10px 0; }
 
@@ -164,9 +182,9 @@
     }
     .badge b { color: var(--text); font-weight: 600; }
 
-    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 6px; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 14px 0 4px; }
 
-    .views { display: flex; gap: 8px; margin: 18px 0 12px; flex-wrap: wrap; }
+    .views { display: flex; gap: 8px; margin: 16px 0 14px; flex-wrap: wrap; }
 
     /* SureFit grid */
     .sf-grid { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 6px; }
@@ -190,7 +208,10 @@
     /* Dial */
     .dial-wrap { display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 18px; align-items: start; }
     .dial-wrap > * { min-width: 0; }
-    @media (max-width: 760px) { .dial-wrap { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) {
+      .dial-wrap { grid-template-columns: 1fr; }
+      .dial-wrap .beside { display: none; }
+    }
     svg.dial { width: 100%; height: auto; }
     svg.dial .pos { cursor: pointer; }
     svg.dial .pos circle { fill: var(--panel-2); stroke: var(--border); stroke-width: 1.5; }
@@ -231,7 +252,7 @@
     }
     .detail .code-big { font-size: 1.5rem; font-weight: 700; letter-spacing: 1px; }
     .detail .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 10px; }
-    .fact .k { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .fact .k { font-size: 0.78rem; color: var(--muted); }
     .fact .val { font-size: 1.05rem; font-weight: 600; }
     .moves { margin-top: 14px; }
     .moves table { font-size: 0.84rem; }
@@ -262,7 +283,7 @@
   </header>
 
   <main>
-    <section class="panel">
+    <section class="panel" id="picker">
       <h2>Pick a club</h2>
       <label for="search">Search</label>
       <input type="search" id="search" placeholder="Titleist, TaylorMade, GT2, mini driver, rescue…" autocomplete="off" />
@@ -313,9 +334,13 @@
     <section id="detail"></section>
 
     <section class="panel">
-      <h2>Sources</h2>
-      <p class="sub">Every chart here is transcribed from the manufacturer's own tuning manual where one is published, or from settings guides that agree with it.</p>
-      <div class="src" id="allSources"></div>
+      <details class="more" style="border-top:none;padding-top:0">
+        <summary>Every source behind these charts</summary>
+        <div class="body">
+          <p class="sub">Each chart is transcribed from the manufacturer's own manual, settings chart or fitting instructions.</p>
+          <div class="src" id="allSources"></div>
+        </div>
+      </details>
       <p class="warn">Settings charts describe the hosel, not the head: two clubs in the same family can share a chart but have different stated lofts and lie angles. Always check the numbers stamped on your own head, and remember a loft change also changes face angle and lie.</p>
     </section>
 
@@ -895,6 +920,18 @@
     return q.split(/\s+/).every((word) => hay.includes(word));
   }
 
+  // Once a club is chosen the picker folds away, so the chart is what you land on.
+  let pickerOpen = true;
+  function renderPicker() {
+    $('picker').hidden = !pickerOpen;
+  }
+  function openPicker(open) {
+    pickerOpen = open;
+    renderPicker();
+    renderDetail();
+    if (open) $('search').focus();
+  }
+
   function renderModels() {
     const list = allModels().filter(matches);
     const none = $('noModels');
@@ -942,7 +979,7 @@
   // A club the owner added against a hosel we have no chart for.
   function renderNoChart(m) {
     const out = ['<div class="panel">'];
-    out.push('<h2>' + esc(m.brand) + ' ' + esc(m.name) + '</h2>');
+    out.push(titleRow(m));
     out.push('<p class="sub">' + esc(m.category) + ' · added by you · no chart yet</p>');
     if (m.lofts && m.lofts.length) {
       out.push('<div class="badges"><span class="badge">Stock lofts <b>' +
@@ -962,10 +999,11 @@
     out.push(removeBtnHtml(m));
     out.push('</div>');
     $('detail').innerHTML = out.join('');
+    renderPicker();
   }
 
   const removeBtnHtml = (m) => m.custom
-    ? '<h3>Your club</h3><p class="also" style="margin-bottom:10px">Saved on this device only.</p>' +
+    ? '<p class="also" style="margin-bottom:10px">Saved on this device only.</p>' +
       '<button class="btn-plain" data-action="remove-club" type="button">Remove this club</button>'
     : '';
 
@@ -978,6 +1016,14 @@
     });
     return keys;
   }
+
+  const titleRow = (m) =>
+    '<div class="title-row"><h2>' + esc(m.brand + ' ' + m.name) + '</h2>' +
+    (pickerOpen ? '' : '<button class="btn-plain" data-action="change-club" type="button">Change</button>') +
+    '</div>';
+
+  const details = (summary, body) =>
+    '<details class="more"><summary>' + summary + '</summary><div class="body">' + body + '</div></details>';
 
   function renderDetail() {
     const m = model();
@@ -993,22 +1039,24 @@
 
     const html = [];
     html.push('<div class="panel">');
-    html.push('<h2>' + m.brand + ' ' + m.name + '</h2>');
-    html.push('<p class="sub">' + m.category + ' · ' + m.year + ' · ' + sys.name + ' — ' + sys.tagline + '</p>');
+    html.push(titleRow(m));
+    html.push('<p class="sub">' + esc(m.category) + ' · ' + esc(m.year) + ' · ' + sys.name + '</p>');
 
+    // Three facts worth seeing at a glance; the rest lives under "About this hosel".
+    const lieBadge = m.stdLie === undefined
+      ? 'Lie <b>' + sys.lieRange + '</b>'
+      : 'Lie <b>' + num(m.stdLie) + '° to ' + num(m.stdLie + Math.max(...positions.map((x) => x.lie))) + '°</b>';
     html.push('<div class="badges">');
     html.push('<span class="badge"><b>' + positions.length + '</b> settings</span>');
     html.push('<span class="badge">Loft <b>' + sys.loftRange + '</b></span>');
-    html.push('<span class="badge">Lie <b>' + sys.lieRange + '</b></span>');
-    html.push('<span class="badge">Neutral <b>' + sys.neutral + '</b></span>');
-    (m.specs || []).forEach((s) => html.push('<span class="badge">' + s + '</span>'));
+    html.push('<span class="badge">' + lieBadge + '</span>');
     html.push('</div>');
 
     html.push('<div class="controls">');
     if (m.lofts && m.lofts.length) {
-      html.push('<div><label for="loftSel">Stated loft on your head</label><select id="loftSel">' + loftOpts + '</select></div>');
+      html.push('<div><label for="loftSel">Your loft</label><select id="loftSel">' + loftOpts + '</select></div>');
     }
-    html.push('<div><label for="setSel">Your current setting</label><select id="setSel">' +
+    html.push('<div><label for="setSel">Current setting</label><select id="setSel">' +
       positions.map((p) => '<option value="' + p.code + '"' + (p.code === sel.code ? ' selected' : '') + '>' +
         p.label + (p.code === sys.neutral ? ' (neutral)' : '') + '</option>').join('') +
       '</select></div>');
@@ -1036,32 +1084,36 @@
     html.push(detailCardHtml(sel));
     html.push(movesHtml(sel));
 
-    html.push('<h3>How to change it</h3>');
-    html.push('<p class="also">' + sys.howTo + '</p>');
-    html.push('<h3>Notes</h3>');
+    const notesOut = [];
+    notesOut.push('<p class="also">' + sys.howTo + '</p>');
     const notes = m.notes || (m.custom
       ? ['You added this club and pointed it at this hosel, so the settings above are that hosel’s published chart. ' +
          'Check the markings on your own sleeve match before trusting the numbers.']
       : []);
-    html.push('<ul class="notes">' + notes.map((n) => '<li>' + n + '</li>').join('') +
+    notesOut.push('<ul class="notes">' + notes.map((n) => '<li>' + n + '</li>').join('') +
       '<li>' + sys.handNote + '</li></ul>');
+    if (m.specs && m.specs.length) {
+      notesOut.push('<p class="also"><b>Specs:</b> ' + m.specs.join(' · ') + '</p>');
+    }
+    html.push(details('About this hosel', notesOut.join('')));
 
     if (m.alsoFits && m.alsoFits.length) {
-      html.push('<h3>Same chart on</h3>');
-      html.push('<p class="also">' + m.alsoFits.join(' · ') + '</p>');
+      html.push(details('Same chart on ' + m.alsoFits.length + ' other families',
+        '<p class="also">' + m.alsoFits.join(' · ') + '</p>'));
     }
 
-    html.push(removeBtnHtml(m));
     const srcs = m.sources || (m.custom ? sourcesForSystem(m.system) : []);
     if (srcs.length) {
-      html.push('<h3>Chart source</h3>');
-      html.push('<p class="src">' + srcs.map((k) =>
-        '<a href="' + SOURCES[k].url + '" target="_blank" rel="noopener">' + SOURCES[k].label + '</a>'
-      ).join('<br>') + '</p>');
+      html.push(details('Where these numbers come from',
+        '<p class="src">' + srcs.map((k) =>
+          '<a href="' + SOURCES[k].url + '" target="_blank" rel="noopener">' + SOURCES[k].label + '</a>'
+        ).join('<br>') + '</p>'));
     }
+    if (m.custom) html.push(details('Your club', removeBtnHtml(m)));
 
     html.push('</div>');
     $('detail').innerHTML = html.join('');
+    renderPicker();
   }
 
   function cellBody(pos) {
@@ -1178,7 +1230,7 @@
     out.push('<text class="lbl" x="' + cx + '" y="' + (cy - 8) + '">' + positions.length + ' clicks</text>');
     out.push('<text class="lbl" x="' + cx + '" y="' + (cy + 6) + '">tap one</text>');
     out.push('</svg></div>');
-    out.push('<div>' + tableHtml(sel) + '</div></div>');
+    out.push('<div class="beside">' + tableHtml(sel) + '</div></div>');
     return out.join('');
   }
 
@@ -1324,7 +1376,8 @@
     state.loft = null;
     state.setting = null;
     renderModels();
-    renderDetail();
+    openPicker(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     save();
   });
 
@@ -1336,6 +1389,11 @@
       save();
       return;
     }
+    if (e.target.closest('[data-action=\"change-club\"]')) {
+      openPicker(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     if (e.target.closest('[data-action=\"remove-club\"]')) {
       custom = custom.filter((c) => c.id !== state.modelId);
       saveCustom();
@@ -1344,7 +1402,7 @@
       state.loft = null;
       renderBrands();
       renderModels();
-      renderDetail();
+      openPicker(true);
       save();
       return;
     }
@@ -1434,13 +1492,15 @@
     toggleForm(false);
     renderBrands();
     renderModels();
-    renderDetail();
+    openPicker(false);
     save();
   });
 
   renderBrands();
   renderModels();
   renderDetail();
+  // Someone coming back to a club they chose before lands on its chart.
+  openPicker(!load().modelId);
   renderSources();
   </script>
 </body>
